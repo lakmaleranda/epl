@@ -1,0 +1,607 @@
+// ===== DOM Elements =====
+const playerImage = document.getElementById('playerImage');
+const firstName = document.getElementById('firstName');
+const lastName = document.getElementById('lastName');
+const teamName = document.getElementById('teamName');
+const ageValue = document.getElementById('ageValue');
+const jerseyValue = document.getElementById('jerseyValue');
+const roleValue = document.getElementById('roleValue');
+const matchesValue = document.getElementById('matchesValue');
+
+// Team logo mapping (for future use)
+const teamLogos = {
+    'capitals': 'Team_logo/Capitals.jpeg',
+    'knightriders': 'Team_logo/Knightriders.jpeg',
+    'royals': 'Team_logo/Royals.jpeg',
+    'sunrisers': 'Team_logo/Sunrisers.jpeg',
+    'superkings': 'Team_logo/Superkings.jpeg'
+};
+
+// Player Images folder path
+const PLAYER_IMAGES_FOLDER = 'Player_Images/';
+
+// Common image extensions to try
+const IMAGE_EXTENSIONS = ['.jpg', '.JPG', '.jpeg', '.JPEG', '.png', '.PNG', '.webp', '.WEBP'];
+
+// Excel data storage
+let playersData = [];
+let playerImages = {};
+let currentPlayerIndex = 0;
+
+// ===== Update Player Image =====
+function updatePlayerImage(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+            playerImage.src = e.target.result;
+            
+            // Add animation
+            playerImage.style.opacity = '0';
+            playerImage.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                playerImage.style.transition = 'all 0.5s ease';
+                playerImage.style.opacity = '1';
+                playerImage.style.transform = 'translateY(0)';
+            }, 50);
+        };
+        
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+// ===== Update Team Name =====
+function updateTeamName(value) {
+    teamName.textContent = value.toUpperCase() || 'TEAM NAME';
+    animateElement(teamName);
+    
+    // Update team logo
+    updateTeamLogo(value);
+}
+
+// ===== Update Team Logo =====
+function updateTeamLogo(team) {
+    const teamLogoImg = document.getElementById('teamLogoImg');
+    if (teamLogoImg && team) {
+        const teamKey = team.toLowerCase().replace(/\s+/g, '');
+        if (teamLogos[teamKey]) {
+            teamLogoImg.src = teamLogos[teamKey];
+            teamLogoImg.style.opacity = '0';
+            setTimeout(() => {
+                teamLogoImg.style.transition = 'opacity 0.5s ease';
+                teamLogoImg.style.opacity = '1';
+            }, 50);
+        }
+    }
+}
+
+// ===== Update First Name =====
+function updateFirstName(value) {
+    firstName.textContent = value.toUpperCase() || 'PLAYER';
+    animateElement(firstName);
+}
+
+// ===== Update Last Name =====
+function updateLastName(value) {
+    lastName.textContent = value.toUpperCase() || 'NAME';
+    animateElement(lastName);
+}
+
+// ===== Update Age =====
+function updateAge(value) {
+    ageValue.textContent = value || '00';
+    animateElement(ageValue);
+}
+
+// ===== Update Jersey No =====
+function updateJersey(value) {
+    jerseyValue.textContent = value || '00';
+    animateElement(jerseyValue);
+}
+
+// ===== Update Matches Played =====
+function updateMatches(value) {
+    matchesValue.textContent = value || '0';
+    animateElement(matchesValue);
+}
+
+// ===== Update Description =====
+function updateDescription(value) {
+    const descriptionEl = document.getElementById('playerDescription');
+    if (descriptionEl) {
+        const textEl = descriptionEl.querySelector('.description-text');
+        if (textEl) {
+            textEl.textContent = value || 'Right Arm Fast Bowler';
+            animateElement(textEl);
+        }
+    }
+}
+
+// ===== Update Role =====
+function updateRole(value) {
+    roleValue.textContent = value || 'Batsman';
+    animateElement(roleValue);
+}
+
+// ===== Update Theme =====
+function updateTheme(value) {
+    const profileCard = document.getElementById('profileCard');
+    
+    // Remove all theme classes
+    profileCard.classList.remove('theme-green', 'theme-purple', 'theme-dark-purple', 'theme-red');
+    
+    // Add selected theme class
+    if (value !== 'default') {
+        profileCard.classList.add(`theme-${value}`);
+    }
+    
+    // Animate the card
+    profileCard.style.transform = 'scale(0.98)';
+    setTimeout(() => {
+        profileCard.style.transition = 'transform 0.3s ease';
+        profileCard.style.transform = 'scale(1)';
+    }, 50);
+}
+
+// ===== Animation Helper =====
+function animateElement(element) {
+    element.style.opacity = '0';
+    element.style.transform = 'translateX(-10px)';
+    
+    setTimeout(() => {
+        element.style.transition = 'all 0.3s ease';
+        element.style.opacity = '1';
+        element.style.transform = 'translateX(0)';
+    }, 50);
+}
+
+// ===== Download Profile as Image =====
+async function downloadProfile() {
+    const card = document.getElementById('profileCard');
+    const downloadBtn = document.querySelector('.png-btn');
+    
+    // Update button state
+    const originalText = downloadBtn.innerHTML;
+    downloadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+    downloadBtn.disabled = true;
+    
+    try {
+        // Use html2canvas to capture the card
+        const canvas = await html2canvas(card, {
+            backgroundColor: '#0f1535',
+            scale: 2, // Higher quality
+            logging: false,
+            useCORS: true,
+            allowTaint: true
+        });
+        
+        // Convert to image and download
+        const link = document.createElement('a');
+        const playerFullName = `${firstName.textContent}_${lastName.textContent}`.replace(/\s+/g, '_');
+        link.download = `${playerFullName}_EPL2026_Profile.png`;
+        link.href = canvas.toDataURL('image/png', 1.0);
+        link.click();
+        
+        // Success feedback
+        downloadBtn.innerHTML = '<i class="fas fa-check"></i> Done!';
+        downloadBtn.style.background = 'linear-gradient(135deg, #138808 0%, #0d6e0d 100%)';
+        
+        setTimeout(() => {
+            downloadBtn.innerHTML = originalText;
+            downloadBtn.style.background = '';
+            downloadBtn.disabled = false;
+        }, 2000);
+        
+    } catch (error) {
+        console.error('Error generating image:', error);
+        downloadBtn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Error!';
+        downloadBtn.style.background = 'linear-gradient(135deg, #c41e3a 0%, #8b0000 100%)';
+        
+        setTimeout(() => {
+            downloadBtn.innerHTML = originalText;
+            downloadBtn.style.background = '';
+            downloadBtn.disabled = false;
+        }, 2000);
+    }
+}
+
+// ===== Download as GIF with Animations =====
+async function downloadAsGif() {
+    const card = document.getElementById('profileCard');
+    const gifBtn = document.querySelector('.gif-btn');
+    const progressContainer = document.getElementById('gifProgress');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    
+    // Update button state
+    const originalText = gifBtn.innerHTML;
+    gifBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Recording...';
+    gifBtn.disabled = true;
+    
+    // Show progress
+    progressContainer.classList.add('active');
+    progressFill.style.width = '0%';
+    progressText.textContent = 'Preparing animation...';
+    
+    try {
+        // Create GIF encoder
+        const gif = new GIF({
+            workers: 2,
+            quality: 10,
+            width: card.offsetWidth * 2,
+            height: card.offsetHeight * 2,
+            workerScript: 'https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js'
+        });
+        
+        const totalFrames = 30;
+        const frameDelay = 100; // 100ms between frames = ~10fps
+        
+        // Capture frames
+        for (let i = 0; i < totalFrames; i++) {
+            progressText.textContent = `Capturing frame ${i + 1}/${totalFrames}...`;
+            progressFill.style.width = `${((i + 1) / totalFrames) * 50}%`;
+            
+            const canvas = await html2canvas(card, {
+                backgroundColor: '#0f1535',
+                scale: 2,
+                logging: false,
+                useCORS: true,
+                allowTaint: true
+            });
+            
+            gif.addFrame(canvas, { delay: frameDelay, copy: true });
+            
+            // Small delay to allow animations to progress
+            await new Promise(resolve => setTimeout(resolve, frameDelay));
+        }
+        
+        progressText.textContent = 'Rendering GIF...';
+        progressFill.style.width = '60%';
+        
+        // Render GIF
+        gif.on('progress', (p) => {
+            progressFill.style.width = `${60 + (p * 40)}%`;
+            progressText.textContent = `Rendering: ${Math.round(p * 100)}%`;
+        });
+        
+        gif.on('finished', (blob) => {
+            // Download the GIF
+            const link = document.createElement('a');
+            const playerFullName = `${firstName.textContent}_${lastName.textContent}`.replace(/\s+/g, '_');
+            link.download = `${playerFullName}_EPL2026_Animated.gif`;
+            link.href = URL.createObjectURL(blob);
+            link.click();
+            
+            // Success feedback
+            progressFill.style.width = '100%';
+            progressText.textContent = 'GIF downloaded successfully!';
+            gifBtn.innerHTML = '<i class="fas fa-check"></i> Done!';
+            gifBtn.style.background = 'linear-gradient(135deg, #138808 0%, #0d6e0d 100%)';
+            
+            setTimeout(() => {
+                gifBtn.innerHTML = originalText;
+                gifBtn.style.background = '';
+                gifBtn.disabled = false;
+                progressContainer.classList.remove('active');
+            }, 3000);
+        });
+        
+        gif.render();
+        
+    } catch (error) {
+        console.error('Error generating GIF:', error);
+        progressText.textContent = 'Error creating GIF. Try PNG instead.';
+        gifBtn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Error!';
+        gifBtn.style.background = 'linear-gradient(135deg, #c41e3a 0%, #8b0000 100%)';
+        
+        setTimeout(() => {
+            gifBtn.innerHTML = originalText;
+            gifBtn.style.background = '';
+            gifBtn.disabled = false;
+            progressContainer.classList.remove('active');
+        }, 3000);
+    }
+}
+
+// ===== Initialize =====
+document.addEventListener('DOMContentLoaded', () => {
+    console.log('🏏 Elegoda Premier League 2026 Player Profile Generator Loaded!');
+});
+
+// ===== Toggle Maximize =====
+let isMaximized = false;
+
+function toggleMaximize() {
+    const profileCard = document.getElementById('profileCard');
+    const overlay = document.getElementById('maximizeOverlay');
+    const maximizeIcon = document.getElementById('maximizeIcon');
+    const maximizeText = document.getElementById('maximizeText');
+    
+    isMaximized = !isMaximized;
+    
+    if (isMaximized) {
+        profileCard.classList.add('maximized');
+        overlay.classList.add('active');
+        maximizeIcon.classList.remove('fa-expand');
+        maximizeIcon.classList.add('fa-compress');
+        maximizeText.textContent = 'Minimize Preview';
+    } else {
+        profileCard.classList.remove('maximized');
+        overlay.classList.remove('active');
+        maximizeIcon.classList.remove('fa-compress');
+        maximizeIcon.classList.add('fa-expand');
+        maximizeText.textContent = 'Maximize Preview';
+    }
+}
+
+// Close on Escape key
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isMaximized) {
+        toggleMaximize();
+    }
+    // Arrow key navigation for players
+    if (playersData.length > 0) {
+        if (e.key === 'ArrowLeft') {
+            previousPlayer();
+        } else if (e.key === 'ArrowRight') {
+            nextPlayer();
+        }
+    }
+});
+
+// ===== Load Excel File =====
+function loadExcelFile(input) {
+    if (input.files && input.files[0]) {
+        const file = input.files[0];
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+            try {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                
+                // Get first sheet
+                const sheetName = workbook.SheetNames[0];
+                const sheet = workbook.Sheets[sheetName];
+                
+                // Convert to JSON
+                const jsonData = XLSX.utils.sheet_to_json(sheet);
+                
+                if (jsonData.length > 0) {
+                    playersData = jsonData;
+                    currentPlayerIndex = 0;
+                    
+                    // Show navigation buttons
+                    document.getElementById('navigationButtons').style.display = 'flex';
+                    
+                    // Display first player
+                    displayPlayer(currentPlayerIndex);
+                    updatePlayerCounter();
+                    
+                    console.log(`Loaded ${playersData.length} players from Excel`);
+                } else {
+                    alert('No data found in Excel file');
+                }
+            } catch (error) {
+                console.error('Error reading Excel file:', error);
+                alert('Error reading Excel file. Please check the format.');
+            }
+        };
+        
+        reader.readAsArrayBuffer(file);
+    }
+}
+
+// ===== Upload Images to Player_Images folder =====
+function uploadToPlayerImages(input) {
+    if (input.files && input.files.length > 0) {
+        let uploadedCount = 0;
+        const totalFiles = input.files.length;
+        
+        for (let file of input.files) {
+            if (file.type.startsWith('image/')) {
+                // Get filename without extension as key (Jersey No)
+                const fileName = file.name.split('.')[0].toLowerCase();
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    // Store in playerImages (overrides if same name exists)
+                    playerImages[fileName] = e.target.result;
+                    uploadedCount++;
+                    
+                    // Update status display
+                    const statusDisplay = document.getElementById('uploadStatus');
+                    const statusText = document.getElementById('uploadStatusText');
+                    if (statusDisplay && statusText) {
+                        statusDisplay.style.display = 'flex';
+                        statusText.textContent = `${uploadedCount} image${uploadedCount > 1 ? 's' : ''} uploaded`;
+                    }
+                    
+                    // If we have player data, refresh current player
+                    if (playersData.length > 0) {
+                        displayPlayer(currentPlayerIndex);
+                    }
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        console.log(`Uploading ${totalFiles} images to Player_Images`);
+    }
+}
+
+// ===== Load Multiple Images =====
+function loadMultipleImages(input) {
+    uploadToPlayerImages(input);
+}
+
+// ===== Load Images Folder (kept for compatibility) =====
+function loadImagesFolder(input) {
+    uploadToPlayerImages(input);
+}
+
+// ===== Display Player =====
+function displayPlayer(index) {
+    if (index < 0 || index >= playersData.length) return;
+    
+    const player = playersData[index];
+    
+    // Update fields based on Excel column names
+    // Expected columns: FirstName, LastName, Team, Age, JerseyNo, Role, Matches, Image
+    
+    if (player.FirstName) {
+        firstName.textContent = player.FirstName.toUpperCase();
+        animateElement(firstName);
+    }
+    
+    if (player.LastName) {
+        lastName.textContent = player.LastName.toUpperCase();
+        animateElement(lastName);
+    }
+    
+    if (player.Team) {
+        teamName.textContent = player.Team.toUpperCase();
+        animateElement(teamName);
+        // Update team logo
+        updateTeamLogo(player.Team);
+    }
+    
+    if (player.Age !== undefined) {
+        ageValue.textContent = player.Age;
+        animateElement(ageValue);
+    }
+    
+    if (player.JerseyNo !== undefined) {
+        jerseyValue.textContent = player.JerseyNo;
+        animateElement(jerseyValue);
+    }
+    
+    if (player.Role) {
+        roleValue.textContent = player.Role;
+        animateElement(roleValue);
+    }
+    
+    if (player.Matches !== undefined) {
+        matchesValue.textContent = player.Matches;
+        animateElement(matchesValue);
+    }
+    
+    // Update Description
+    if (player.Description) {
+        const descriptionEl = document.getElementById('playerDescription');
+        if (descriptionEl) {
+            const textEl = descriptionEl.querySelector('.description-text');
+            if (textEl) {
+                textEl.textContent = player.Description;
+                animateElement(textEl);
+            }
+        }
+    }
+    
+    // Update player image - Load from Player_Images folder by Jersey No
+    let imageFound = false;
+    
+    // First priority: Load from uploaded images by Jersey No
+    if (player.JerseyNo !== undefined) {
+        const jerseyNo = player.JerseyNo.toString();
+        
+        // Check if we have it in uploaded images first
+        if (playerImages[jerseyNo]) {
+            playerImage.src = playerImages[jerseyNo];
+            imageFound = true;
+        } else {
+            // Try to load from Player_Images folder with different extensions
+            loadImageFromFolder(jerseyNo);
+            imageFound = true; // Assume it will load
+        }
+    }
+    
+    // Second priority: Match by Image column if specified
+    if (!imageFound && player.Image) {
+        const imageKey = player.Image.toString().split('.')[0];
+        if (playerImages[imageKey] || playerImages[imageKey.toLowerCase()]) {
+            playerImage.src = playerImages[imageKey] || playerImages[imageKey.toLowerCase()];
+            imageFound = true;
+        } else {
+            // Try to load from folder
+            loadImageFromFolder(imageKey);
+            imageFound = true;
+        }
+    }
+    
+    // Animate image transition
+    playerImage.style.opacity = '0';
+    setTimeout(() => {
+        playerImage.style.transition = 'opacity 0.5s ease';
+        playerImage.style.opacity = '1';
+    }, 50);
+    
+    // Update theme if specified
+    if (player.Theme) {
+        updateTheme(player.Theme);
+        // Also update the dropdown
+        const themeSelect = document.querySelector('select[onchange*="updateTheme"]');
+        if (themeSelect) {
+            themeSelect.value = player.Theme;
+        }
+    }
+}
+
+// ===== Navigation Functions =====
+function nextPlayer() {
+    if (currentPlayerIndex < playersData.length - 1) {
+        currentPlayerIndex++;
+        displayPlayer(currentPlayerIndex);
+        updatePlayerCounter();
+    }
+}
+
+function previousPlayer() {
+    if (currentPlayerIndex > 0) {
+        currentPlayerIndex--;
+        displayPlayer(currentPlayerIndex);
+        updatePlayerCounter();
+    }
+}
+
+function updatePlayerCounter() {
+    const counter = document.getElementById('playerCounter');
+    counter.textContent = `${currentPlayerIndex + 1} / ${playersData.length}`;
+    
+    // Update button states
+    document.querySelector('.prev-btn').disabled = currentPlayerIndex === 0;
+    document.querySelector('.next-btn').disabled = currentPlayerIndex === playersData.length - 1;
+}
+// ===== Load Image from Player_Images Folder =====
+function loadImageFromFolder(imageName) {
+    let extensionIndex = 0;
+    
+    function tryNextExtension() {
+        if (extensionIndex >= IMAGE_EXTENSIONS.length) {
+            // No image found, use placeholder
+            playerImage.src = 'https://via.placeholder.com/400x500/1e2a4a/ffffff?text=No+Image';
+            return;
+        }
+        
+        const testImage = new Image();
+        const imagePath = PLAYER_IMAGES_FOLDER + imageName + IMAGE_EXTENSIONS[extensionIndex];
+        
+        testImage.onload = function() {
+            playerImage.src = imagePath;
+            // Cache the found image path
+            playerImages[imageName] = imagePath;
+            playerImages[imageName.toLowerCase()] = imagePath;
+        };
+        
+        testImage.onerror = function() {
+            extensionIndex++;
+            tryNextExtension();
+        };
+        
+        testImage.src = imagePath;
+    }
+    
+    tryNextExtension();
+}

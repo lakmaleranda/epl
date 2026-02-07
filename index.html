@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Player Profile - Elegoda Premier League 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+    <!-- Maximize Overlay -->
+    <div class="maximize-overlay" id="maximizeOverlay" onclick="toggleMaximize()"></div>
+
+    <div class="container">
+        <!-- Profile Card Wrapper -->
+        <div class="profile-card-wrapper" id="profileCardWrapper">
+            <!-- Tournament Header -->
+            <div class="tournament-header">
+                <img src="Team_logo/Sunrisers.jpeg" alt="Team Logo" class="header-team-logo" id="teamLogoImg">
+                <div class="header-content">
+                    <div class="header-text">
+                        <span class="league-name">ELEGODA PREMIER LEAGUE</span>
+                        <span class="year-text">2026</span>
+                    </div>
+                </div>
+                <img src="EPLLogo/Logo.jpeg" alt="EPL Logo" class="header-epl-logo">
+            </div>
+
+            <!-- Profile Card -->
+            <div class="profile-card" id="profileCard">
+                <!-- Background Pattern -->
+                <div class="card-bg">
+                    <div class="bg-pattern"></div>
+                    <div class="decorative-burst"></div>
+                </div>
+
+            <!-- Left Content -->
+            <div class="left-content">
+                <!-- Team Name Badge -->
+                <div class="team-badge" id="teamBadge">
+                    <i class="fas fa-shield-alt"></i>
+                    <span class="team-name" id="teamName">TEAM NAME</span>
+                </div>
+
+                <!-- Player Name -->
+                <div class="player-name-section">
+                    <div class="first-name" id="firstName">PLAYER</div>
+                    <div class="last-name" id="lastName">NAME</div>
+                </div>
+
+                <!-- Player Description -->
+                <div class="player-description" id="playerDescription">
+                    <span class="description-text">Right Arm Fast Bowler</span>
+                </div>
+
+                <!-- Divider Line -->
+                <div class="divider-line"></div>
+
+                <!-- Player Stats -->
+                <div class="player-stats">
+                    <div class="stat-row">
+                        <span class="stat-icon"><i class="fas fa-birthday-cake"></i></span>
+                        <span class="stat-label">Age</span>
+                        <span class="stat-value" id="ageValue">00</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-icon"><i class="fas fa-tshirt"></i></span>
+                        <span class="stat-label">Jersey No</span>
+                        <span class="stat-value" id="jerseyValue">00</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-icon"><i class="fas fa-baseball-bat-ball"></i></span>
+                        <span class="stat-label">Role</span>
+                        <span class="stat-value" id="roleValue">Batsman</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-icon"><i class="fas fa-trophy"></i></span>
+                        <span class="stat-label">EPL Matches</span>
+                        <span class="stat-value" id="matchesValue">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Player Image -->
+            <div class="player-image-container">
+                <div class="image-overlay"></div>
+                <div class="image-shade-top"></div>
+                <div class="image-shade-right"></div>
+                <img src="https://via.placeholder.com/400x500/1e2a4a/ffffff?text=Player+Image" alt="Player" class="player-image" id="playerImage">
+            </div>
+            </div>
+        </div>
+
+        <!-- Edit Panel -->
+        <div class="edit-panel">
+            <div class="panel-header">
+                <i class="fas fa-edit"></i>
+                <h3>Customize Profile</h3>
+            </div>
+            
+            <div class="form-content">
+                <!-- Excel File Upload -->
+                <div class="form-group">
+                    <label><i class="fas fa-file-excel"></i> Load Players from Excel</label>
+                    <div class="file-upload">
+                        <input type="file" accept=".xlsx,.xls" onchange="loadExcelFile(this)">
+                        <div class="upload-box excel-upload">
+                            <i class="fas fa-file-excel"></i>
+                            <span>Click to upload Excel file</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Images to Player_Images folder -->
+                <div class="form-group">
+                    <label><i class="fas fa-upload"></i> Upload to Player_Images</label>
+                    <div class="file-upload">
+                        <input type="file" accept="image/*" multiple onchange="uploadToPlayerImages(this)">
+                        <div class="upload-box folder-upload">
+                            <i class="fas fa-images"></i>
+                            <span>Upload images (named by Jersey No)</span>
+                        </div>
+                    </div>
+                    <div class="upload-status" id="uploadStatus" style="display: none;">
+                        <i class="fas fa-check-circle"></i>
+                        <span id="uploadStatusText">0 images uploaded</span>
+                    </div>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="navigation-buttons" id="navigationButtons" style="display: none;">
+                    <button class="nav-btn prev-btn" onclick="previousPlayer()">
+                        <i class="fas fa-chevron-left"></i>
+                        Previous
+                    </button>
+                    <span class="player-counter" id="playerCounter">1 / 1</span>
+                    <button class="nav-btn next-btn" onclick="nextPlayer()">
+                        Next
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+
+                <div class="divider-line-form"></div>
+
+                <!-- Player Image Upload -->
+                <div class="form-group">
+                    <label><i class="fas fa-camera"></i> Player Image</label>
+                    <div class="file-upload">
+                        <input type="file" accept="image/*" onchange="updatePlayerImage(this)">
+                        <div class="upload-box">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <span>Click to upload image</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Team Name -->
+                <div class="form-group">
+                    <label><i class="fas fa-flag"></i> Team Name</label>
+                    <input type="text" placeholder="e.g., TEAM NAME" oninput="updateTeamName(this.value)">
+                </div>
+
+                <!-- Player First Name -->
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> First Name</label>
+                    <input type="text" placeholder="e.g., VIRAT" oninput="updateFirstName(this.value)">
+                </div>
+
+                <!-- Player Last Name -->
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Last Name</label>
+                    <input type="text" placeholder="e.g., KOHLI" oninput="updateLastName(this.value)">
+                </div>
+
+                <!-- Age -->
+                <div class="form-group">
+                    <label><i class="fas fa-calendar"></i> Age</label>
+                    <input type="number" placeholder="e.g., 35" min="15" max="50" oninput="updateAge(this.value)">
+                </div>
+
+                <!-- Jersey No -->
+                <div class="form-group">
+                    <label><i class="fas fa-hashtag"></i> Jersey No</label>
+                    <input type="number" placeholder="e.g., 18" min="0" max="99" oninput="updateJersey(this.value)">
+                </div>
+
+                <!-- Role -->
+                <div class="form-group">
+                    <label><i class="fas fa-baseball-bat-ball"></i> Role</label>
+                    <select onchange="updateRole(this.value)">
+                        <option value="Batsman">Batsman</option>
+                        <option value="Bowler">Bowler</option>
+                        <option value="Allrounder">Allrounder</option>
+                    </select>
+                </div>
+
+                <!-- EPL Matches Played -->
+                <div class="form-group">
+                    <label><i class="fas fa-gamepad"></i> EPL Matches Played</label>
+                    <input type="number" placeholder="e.g., 25" min="0" oninput="updateMatches(this.value)">
+                </div>
+
+                <!-- Description -->
+                <div class="form-group">
+                    <label><i class="fas fa-info-circle"></i> Description</label>
+                    <input type="text" placeholder="e.g., Right Arm Fast Bowler" oninput="updateDescription(this.value)">
+                </div>
+
+                <!-- Color Theme -->
+                <div class="form-group">
+                    <label><i class="fas fa-palette"></i> Color Theme</label>
+                    <select onchange="updateTheme(this.value)">
+                        <option value="default">Default (Blue)</option>
+                        <option value="green">Green</option>
+                        <option value="purple">Purple</option>
+                        <option value="dark-purple">Dark Purple</option>
+                        <option value="red">Red</option>
+                    </select>
+                </div>
+
+                <!-- Maximize Button -->
+                <button class="maximize-btn" onclick="toggleMaximize()">
+                    <i class="fas fa-expand" id="maximizeIcon"></i>
+                    <span id="maximizeText">Maximize Preview</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
