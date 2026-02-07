@@ -28,6 +28,78 @@ let playersData = [];
 let playerImages = {};
 let currentPlayerIndex = 0;
 
+// LocalStorage keys
+const STORAGE_KEY_PLAYERS = 'epl_players_data';
+const STORAGE_KEY_IMAGES = 'epl_player_images';
+const STORAGE_KEY_INDEX = 'epl_current_index';
+
+// ===== Load saved data from localStorage on startup =====
+function loadSavedData() {
+    try {
+        const savedPlayers = localStorage.getItem(STORAGE_KEY_PLAYERS);
+        const savedImages = localStorage.getItem(STORAGE_KEY_IMAGES);
+        const savedIndex = localStorage.getItem(STORAGE_KEY_INDEX);
+        
+        if (savedPlayers) {
+            playersData = JSON.parse(savedPlayers);
+            currentPlayerIndex = savedIndex ? parseInt(savedIndex) : 0;
+            
+            if (playersData.length > 0) {
+                // Show navigation buttons
+                document.getElementById('navigationButtons').style.display = 'flex';
+                
+                // Display current player
+                displayPlayer(currentPlayerIndex);
+                updatePlayerCounter();
+                
+                console.log(`Restored ${playersData.length} players from saved data`);
+            }
+        }
+        
+        if (savedImages) {
+            playerImages = JSON.parse(savedImages);
+            const imageCount = Object.keys(playerImages).length;
+            if (imageCount > 0) {
+                const statusDisplay = document.getElementById('uploadStatus');
+                const statusText = document.getElementById('uploadStatusText');
+                if (statusDisplay && statusText) {
+                    statusDisplay.style.display = 'flex';
+                    statusText.textContent = `${imageCount} image${imageCount > 1 ? 's' : ''} saved`;
+                }
+                console.log(`Restored ${imageCount} player images from saved data`);
+            }
+        }
+    } catch (error) {
+        console.error('Error loading saved data:', error);
+    }
+}
+
+// ===== Save data to localStorage =====
+function saveDataToStorage() {
+    try {
+        localStorage.setItem(STORAGE_KEY_PLAYERS, JSON.stringify(playersData));
+        localStorage.setItem(STORAGE_KEY_INDEX, currentPlayerIndex.toString());
+    } catch (error) {
+        console.error('Error saving data:', error);
+    }
+}
+
+// ===== Save images to localStorage =====
+function saveImagesToStorage() {
+    try {
+        localStorage.setItem(STORAGE_KEY_IMAGES, JSON.stringify(playerImages));
+    } catch (error) {
+        console.error('Error saving images:', error);
+        // If storage quota exceeded, warn user
+        if (error.name === 'QuotaExceededError') {
+            alert('Storage limit reached. Some images may not be saved.');
+        }
+    }
+}
+
+// Load saved data when page loads
+document.addEventListener('DOMContentLoaded', loadSavedData);
+
 // ===== Update Player Image =====
 function updatePlayerImage(input) {
     if (input.files && input.files[0]) {
@@ -372,6 +444,9 @@ function loadExcelFile(input) {
                     playersData = jsonData;
                     currentPlayerIndex = 0;
                     
+                    // Save to localStorage
+                    saveDataToStorage();
+                    
                     // Show navigation buttons
                     document.getElementById('navigationButtons').style.display = 'flex';
                     
@@ -409,6 +484,9 @@ function uploadToPlayerImages(input) {
                     // Store in playerImages (overrides if same name exists)
                     playerImages[fileName] = e.target.result;
                     uploadedCount++;
+                    
+                    // Save to localStorage
+                    saveImagesToStorage();
                     
                     // Update status display
                     const statusDisplay = document.getElementById('uploadStatus');
@@ -555,6 +633,7 @@ function nextPlayer() {
         currentPlayerIndex++;
         displayPlayer(currentPlayerIndex);
         updatePlayerCounter();
+        saveDataToStorage(); // Save current position
     }
 }
 
@@ -563,6 +642,7 @@ function previousPlayer() {
         currentPlayerIndex--;
         displayPlayer(currentPlayerIndex);
         updatePlayerCounter();
+        saveDataToStorage(); // Save current position
     }
 }
 
