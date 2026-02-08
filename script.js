@@ -10,11 +10,11 @@ const matchesValue = document.getElementById('matchesValue');
 
 // Team logo mapping (for future use)
 const teamLogos = {
-    'capitals': 'Team_logo/Capitals.jpeg',
-    'knightriders': 'Team_logo/Knightriders.jpeg',
-    'royals': 'Team_logo/Royals.jpeg',
-    'sunrisers': 'Team_logo/Sunrisers.jpeg',
-    'superkings': 'Team_logo/Superkings.jpeg'
+    'elegodaroyals': 'Team_logo/Elegoda Royals.jpeg',
+    'hawulduwaaknightriders': 'Team_logo/Hawulduuwa Knight Riders.jpeg',
+    'mabadacapitals': 'Team_logo/Mabada Capitals.jpeg',
+    'pahalagamasuperkings': 'Team_logo/Pahalagama Super Kings.jpeg',
+    'sunrisersellapahala': 'Team_logo/Sun Risers Ellapahala.jpeg'
 };
 
 // Player Images folder path
@@ -130,6 +130,9 @@ function updateTeamName(value) {
     
     // Update team logo
     updateTeamLogo(value);
+    
+    // Update team color shading
+    updateTeamShading(value);
 }
 
 // ===== Update Team Logo =====
@@ -144,6 +147,36 @@ function updateTeamLogo(team) {
                 teamLogoImg.style.transition = 'opacity 0.5s ease';
                 teamLogoImg.style.opacity = '1';
             }, 50);
+        }
+    }
+}
+
+// ===== Update Team Color Shading =====
+function updateTeamShading(team) {
+    const shading = document.getElementById('teamColorShading');
+    if (shading && team) {
+        // Remove all team shading classes
+        shading.classList.remove(
+            'team-shading-royals',
+            'team-shading-knightriders', 
+            'team-shading-capitals',
+            'team-shading-superkings',
+            'team-shading-sunrisers'
+        );
+        
+        const teamLower = team.toLowerCase();
+        
+        // Add appropriate shading class based on team name
+        if (teamLower.includes('royals')) {
+            shading.classList.add('team-shading-royals');
+        } else if (teamLower.includes('knight') || teamLower.includes('riders')) {
+            shading.classList.add('team-shading-knightriders');
+        } else if (teamLower.includes('capitals')) {
+            shading.classList.add('team-shading-capitals');
+        } else if (teamLower.includes('super') || teamLower.includes('kings')) {
+            shading.classList.add('team-shading-superkings');
+        } else if (teamLower.includes('sun') || teamLower.includes('risers')) {
+            shading.classList.add('team-shading-sunrisers');
         }
     }
 }
@@ -385,6 +418,7 @@ document.addEventListener('DOMContentLoaded', () => {
 let isMaximized = false;
 
 function toggleMaximize() {
+    const profileCardWrapper = document.getElementById('profileCardWrapper');
     const profileCard = document.getElementById('profileCard');
     const overlay = document.getElementById('maximizeOverlay');
     const maximizeIcon = document.getElementById('maximizeIcon');
@@ -393,12 +427,14 @@ function toggleMaximize() {
     isMaximized = !isMaximized;
     
     if (isMaximized) {
+        profileCardWrapper.classList.add('maximized');
         profileCard.classList.add('maximized');
         overlay.classList.add('active');
         maximizeIcon.classList.remove('fa-expand');
         maximizeIcon.classList.add('fa-compress');
         maximizeText.textContent = 'Minimize Preview';
     } else {
+        profileCardWrapper.classList.remove('maximized');
         profileCard.classList.remove('maximized');
         overlay.classList.remove('active');
         maximizeIcon.classList.remove('fa-compress');
@@ -544,6 +580,8 @@ function displayPlayer(index) {
         animateElement(teamName);
         // Update team logo
         updateTeamLogo(player.Team);
+        // Update team color shading
+        updateTeamShading(player.Team);
     }
     
     if (player.Age !== undefined) {

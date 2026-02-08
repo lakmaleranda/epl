@@ -175,6 +175,64 @@ body {
     border-radius: 25px 25px 0 0;
 }
 
+/* Team Color Shading on Right */
+.team-color-shading {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, 
+        rgba(255, 193, 7, 0.2) 0%,
+        rgba(255, 193, 7, 0.12) 30%,
+        rgba(255, 193, 7, 0.05) 60%,
+        transparent 100%);
+    pointer-events: none;
+    z-index: 1;
+    transition: background 0.5s ease;
+}
+
+/* Team-specific shading colors */
+.team-shading-royals {
+    background: linear-gradient(90deg, 
+        rgba(138, 43, 226, 0.2) 0%,
+        rgba(138, 43, 226, 0.12) 30%,
+        rgba(138, 43, 226, 0.05) 60%,
+        transparent 100%) !important;
+}
+
+.team-shading-knightriders {
+    background: linear-gradient(90deg, 
+        rgba(75, 0, 130, 0.2) 0%,
+        rgba(75, 0, 130, 0.12) 30%,
+        rgba(75, 0, 130, 0.05) 60%,
+        transparent 100%) !important;
+}
+
+.team-shading-capitals {
+    background: linear-gradient(90deg, 
+        rgba(0, 123, 255, 0.2) 0%,
+        rgba(0, 123, 255, 0.12) 30%,
+        rgba(0, 123, 255, 0.05) 60%,
+        transparent 100%) !important;
+}
+
+.team-shading-superkings {
+    background: linear-gradient(90deg, 
+        rgba(255, 215, 0, 0.2) 0%,
+        rgba(255, 215, 0, 0.12) 30%,
+        rgba(255, 215, 0, 0.05) 60%,
+        transparent 100%) !important;
+}
+
+.team-shading-sunrisers {
+    background: linear-gradient(90deg, 
+        rgba(255, 87, 34, 0.2) 0%,
+        rgba(255, 87, 34, 0.12) 30%,
+        rgba(255, 87, 34, 0.05) 60%,
+        transparent 100%) !important;
+}
+
 .profile-card::after {
     content: '';
     position: absolute;
@@ -1192,8 +1250,21 @@ body {
     position: fixed;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%) scale(1.1);
+    transform: translate(-50%, -50%);
     z-index: 1000;
+    max-width: 95vw;
+    max-height: 95vh;
+}
+
+.profile-card-wrapper.maximized .tournament-header {
+    width: 100%;
+}
+
+.profile-card-wrapper.maximized .profile-card {
+    width: 100%;
+    max-width: 1200px;
+    height: auto;
+    min-height: 540px;
 }
 
 .profile-card.maximized {
