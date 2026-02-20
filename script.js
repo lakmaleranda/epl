@@ -11,7 +11,7 @@ const matchesValue = document.getElementById('matchesValue');
 // Team logo mapping (for future use)
 const teamLogos = {
     'elegodaroyals': 'Team_logo/Elegoda Royals.jpeg',
-    'hawulduwaaknightriders': 'Team_logo/Hawulduuwa Knight Riders.jpeg',
+    'hawulduuwaknightriders': 'Team_logo/Hawulduuwa Knight Riders.jpeg',
     'mabadacapitals': 'Team_logo/Mabada Capitals.jpeg',
     'pahalagamasuperkings': 'Team_logo/Pahalagama Super Kings.jpeg',
     'sunrisersellapahala': 'Team_logo/Sun Risers Ellapahala.jpeg'
@@ -616,32 +616,44 @@ function displayPlayer(index) {
         }
     }
     
-    // Update player image - Load from Player_Images folder by Jersey No
+    // Update player image - Load from Player_Images folder by FirstName_JerseyNo
     let imageFound = false;
     
-    // First priority: Load from uploaded images by Jersey No
-    if (player.JerseyNo !== undefined) {
-        const jerseyNo = player.JerseyNo.toString();
+    // First priority: Load from uploaded images by FirstName_JerseyNo format
+    if (player.FirstName && player.JerseyNo !== undefined) {
+        const imageKey = player.FirstName.toString().toLowerCase() + '_' + player.JerseyNo.toString();
         
         // Check if we have it in uploaded images first
-        if (playerImages[jerseyNo]) {
-            playerImage.src = playerImages[jerseyNo];
+        if (playerImages[imageKey]) {
+            playerImage.src = playerImages[imageKey];
             imageFound = true;
         } else {
             // Try to load from Player_Images folder with different extensions
-            loadImageFromFolder(jerseyNo);
+            loadImageFromFolder(imageKey);
             imageFound = true; // Assume it will load
         }
     }
     
-    // Second priority: Match by Image column if specified
-    if (!imageFound && player.Image) {
-        const imageKey = player.Image.toString().split('.')[0];
-        if (playerImages[imageKey] || playerImages[imageKey.toLowerCase()]) {
-            playerImage.src = playerImages[imageKey] || playerImages[imageKey.toLowerCase()];
+    // Second priority: Try just JerseyNo for backwards compatibility
+    if (!imageFound && player.JerseyNo !== undefined) {
+        const jerseyNo = player.JerseyNo.toString();
+        
+        if (playerImages[jerseyNo]) {
+            playerImage.src = playerImages[jerseyNo];
             imageFound = true;
         } else {
-            // Try to load from folder
+            loadImageFromFolder(jerseyNo);
+            imageFound = true;
+        }
+    }
+    
+    // Third priority: Match by Image column if specified
+    if (!imageFound && player.Image) {
+        const imageKey = player.Image.toString().split('.')[0].toLowerCase();
+        if (playerImages[imageKey]) {
+            playerImage.src = playerImages[imageKey];
+            imageFound = true;
+        } else {
             loadImageFromFolder(imageKey);
             imageFound = true;
         }
